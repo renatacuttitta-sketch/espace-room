@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>PROYECTO FIN DEL MUNDO - Terminal de Acceso</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f2ff;
+            --neon-red: #ff003c;
+            --dark-space: #050505;
+            --matrix-green: #00ff41;
+            --warning-gold: #ffcc00;
+        }
+
+        body {
+            background-color: var(--dark-space);
+            color: var(--neon-blue);
+            font-family: 'Orbitron', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            border: 5px solid #111;
+            box-sizing: border-box;
+        }
+
+        #terminal-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .screen {
+            text-align: center;
+            width: 90%;
+            max-width: 650px;
+            padding: 40px;
+            border: 1px solid var(--neon-blue);
+            background: rgba(0, 242, 255, 0.05);
+            box-shadow: 0 0 30px rgba(0, 242, 255, 0.1);
+            display: none;
+        }
+
+        .active { display: block; animation: flicker 0.15s infinite; }
+
+        h1 { font-size: 1.4rem; letter-spacing: 3px; margin-bottom: 25px; text-transform: uppercase; }
+        .alert { color: var(--neon-red); animation: pulse 1s infinite; }
+        .gold { color: var(--warning-gold); }
+
+        input {
+            background: rgba(255,255,255,0.05);
+            border: none;
+            border-bottom: 2px solid var(--neon-blue);
+            color: white;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+            text-align: center;
+            outline: none;
+            width: 80%;
+            margin: 20px 0;
+            padding: 10px;
+        }
+
+        button {
+            background: var(--neon-blue);
+            color: black;
+            border: none;
+            padding: 12px 25px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin: 10px;
+        }
+
+        button:hover { background: white; box-shadow: 0 0 15px white; }
+
+        .arrow-grid { margin: 20px 0; }
+        .arrow-btn { 
+            font-size: 1.8rem; 
+            margin: 5px; 
+            background: rgba(0, 242, 255, 0.1); 
+            color: var(--neon-blue);
+            width: 70px; height: 70px; border: 1px solid var(--neon-blue);
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+
+        #sequence-display { font-size: 2rem; letter-spacing: 15px; margin: 20px 0; height: 40px; color: var(--matrix-green); }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+        @keyframes flicker { 0% { opacity: 0.97; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div id="terminal-overlay"></div>
+
+    <div id="step1" class="screen active">
+        <h1 class="alert">PRIORIDAD: ESTABLECER COMUNICACIÓN</h1>
+        <p>Sincronización de dispositivos requerida.</p>
+        <input type="text" id="code1" placeholder="CÓDIGO X,Y" autocomplete="off">
+        <br>
+        <button onclick="checkStep1()">CONECTAR</button>
+    </div>
+
+    <div id="step2" class="screen">
+        <h1 style="color: var(--matrix-green)">ENLACE ESTABLECIDO</h1>
+        <p class="alert">FALLO DE ENERGÍA DETECTADO.</p>
+        <div style="font-size: 2.5rem; margin: 15px 0;">❤ ♣</div>
+        <input type="text" id="code2" placeholder="SÍMBOLO QUÍMICO" autocomplete="off">
+        <br>
+        <button onclick="checkStep2()">REESTABLECER LUZ</button>
+    </div>
+
+    <div id="step3" class="screen">
+        <h1 style="color: var(--neon-blue)">ELECTRICIDAD AL 100%</h1>
+        <p>Los interruptores de la nave han sido desbloqueados.</p>
+        <button onclick="showStep(4)">INICIAR DIAGNÓSTICO DE RUTA ➔</button>
+    </div>
+
+    <div id="step4" class="screen">
+        <h1>PROTOCOLO DE NAVEGACIÓN</h1>
+        <p>Verifique la ruta estelar para detectar fallas:</p>
+        <div id="sequence-display"></div>
+        <div class="arrow-grid">
+            <button class="arrow-btn" onclick="addArrow('⬆')">⬆</button><br>
+            <button class="arrow-btn" onclick="addArrow('⬅')">⬅</button>
+            <button class="arrow-btn" onclick="addArrow('⬇')">⬇</button>
+            <button class="arrow-btn" onclick="addArrow('➡')">➡</button>
+        </div>
+        <button onclick="checkArrows()">VERIFICAR</button>
+        <button onclick="resetArrows()" style="background: var(--neon-red); color: white;">BORRAR</button>
+    </div>
+
+    <div id="step5" class="screen">
+        <h1 class="gold">ARREGLANDO PUERTAS...</h1>
+        <p>Origen: SECTOR BIO-QUÍMICO. <br> Las puertas están siendo arregladas, por favor ingrese el código para continuar:</p>
+        <input type="text" id="codeFinal" placeholder="CÓDIGO DE LIBERACIÓN" style="border-bottom-color: var(--warning-gold);">
+        <br>
+        <button onclick="checkFinalCode()" style="background: var(--warning-gold);">ABRIR PUERTAS</button>
+    </div>
+
+    <div id="stepUnion" class="screen">
+        <h1 style="color: var(--matrix-green); font-size: 2.5rem;">PUERTAS ABIERTAS</h1>
+        <p style="font-size: 1.2rem;">Sectores COMANDO y LABORATORIO unificados.</p>
+        <hr style="border: 0.5px solid var(--matrix-green); margin: 20px 0;">
+        <div style="text-align: left; font-family: 'JetBrains Mono'; font-size: 0.8rem;">
+            <p>> ANALIZANDO DATOS DEL INGENIERO...</p>
+            <p>> ANTENA DE COMUNICACION DISPONIBLE</p>
+        </div>
+        <p class="alert">REÚNANSE EN LA ZONA CENTRAL</p>
+        <button onclick="showStep('Space')">ESTABLECER CONTACTO NASA 🛰️</button>
+    </div>
+
+    <div id="stepSpace" class="screen">
+        <h1 style="color: var(--matrix-green)">ENLACE DE LARGA DISTANCIA</h1>
+        <p>Ingrese la cadena de enlace de 10 dígitos:</p>
+        <input type="text" id="codeSpace" placeholder="00-00-00-00-00" style="letter-spacing: 5px;">
+        <br>
+        <button onclick="checkSpaceLink()">TRANSMITIR REPORTE FINAL</button>
+    </div>
+
+    <div id="stepVideo" class="screen" style="background: black; padding: 0; overflow: hidden; max-width: 100vw; width: 100vw; height: 100vh; position: fixed; top: 0; left: 0; z-index: 100;">
+        <video id="finalVideo" width="100%" height="100%">
+            <source src="final.mp4" type="video/mp4">
+            Tu navegador no soporta el video.
+        </video>
+    </div>
+
+    <script>
+        let arrowSequence = [];
+        const correctArrows = ['⬆', '⬇', '⬆', '⬅', '⬅'];
+
+        function showStep(stepId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            let id = (typeof stepId === 'number' || stepId.startsWith('step')) ? stepId : 'step' + stepId;
+            if(!id.toString().startsWith('step')) id = 'step' + id;
+            document.getElementById(id).classList.add('active');
+        }
+
+        function checkStep1() {
+            let val = document.getElementById('code1').value.trim();
+            if(val === "4,3" || val === "5,5") showStep(2);
+            else alert("ERROR: COORDINACIÓN DE EQUIPOS FALLIDA");
+        }
+
+        function checkStep2() {
+            let val = document.getElementById('code2').value.trim();
+            if(val === "TaPoCoTm") showStep(3);
+            else alert("ERROR: SECUENCIA DE ENERGÍA INCORRECTA");
+        }
+
+        function addArrow(dir) {
+            if(arrowSequence.length < 5) {
+                arrowSequence.push(dir);
+                document.getElementById('sequence-display').innerText = arrowSequence.join("");
+            }
+        }
+
+        function resetArrows() {
+            arrowSequence = [];
+            document.getElementById('sequence-display').innerText = "";
+        }
+
+        function checkArrows() {
+            const isCorrect = arrowSequence.length === correctArrows.length && 
+                              arrowSequence.every((val, index) => val === correctArrows[index]);
+            if(isCorrect) showStep(5);
+            else { alert("ERROR: RUTA NO REGISTRADA"); resetArrows(); }
+        }
+
+        function checkFinalCode() {
+            let val = document.getElementById('codeFinal').value.trim().toUpperCase();
+            if(val === "ALFA-9") showStep('Union');
+            else alert("ERROR: CÓDIGO DE SEGURIDAD INVÁLIDO");
+        }
+
+        function checkSpaceLink() {
+            let val = document.getElementById('codeSpace').value.trim();
+            // Reemplaza "5709123384" por la combinación real de tus 5 pares de números
+            if(val === "5709123384") { 
+                showStep('Video');
+                let vid = document.getElementById('finalVideo');
+                vid.play();
+                vid.onended = function() {
+                    alert("¡MISIÓN CUMPLIDA! FELIZ CUMPLEAÑOS");
+                };
+            } else {
+                alert("ERROR: SECUENCIA DE ENLACE INTERRUMPIDA. VERIFIQUE RANGO Y CÓDIGOS.");
+            }
+        }
+    </script>
+</body>
+</html>
